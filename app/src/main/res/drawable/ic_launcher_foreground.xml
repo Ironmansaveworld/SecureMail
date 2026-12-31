@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Shield -->
+    <path
+        android:fillColor="#BFD2FF"
+        android:pathData="M54,20L84,32V55C84,75 71,89 54,97C37,89 24,75 24,55V32Z" />
+
+    <!-- Envelope inside the shield -->
+    <path
+        android:fillColor="#101216"
+        android:pathData="M39,44L54,55L69,44L69,68L39,68Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#BFD2FF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.6"
+        android:pathData="M39,44L54,55L69,44" />
+</vector>
