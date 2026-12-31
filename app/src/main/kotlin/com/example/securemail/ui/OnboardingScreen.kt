@@ -163,7 +163,7 @@ fun OnboardingScreen(viewModel: SecureMailViewModel) {
     )
     Spacer(modifier = Modifier.height(4.dp))
     Text(
-      text = "密钥只在本机生成。地址用于标识身份，不连接任何外部邮箱服务器。",
+      text = "密钥只在本机生成。地址用于标识身份；跨设备时只有端到端密文会经过互联网中继。",
       style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 18.sp),
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

@@ -193,6 +193,22 @@ class SecureMailEngine(private val clock: () -> Long = { System.currentTimeMilli
     )
   }
 
+  /**
+   * Imports a receipt fetched from the internet relay. The receipt itself names the sent
+   * message it belongs to; the same signature and envelope-digest checks as manual import
+   * still apply before anything is persisted.
+   */
+  fun importReceipt(state: VaultState, senderEmail: String, receiptCode: String): VaultState {
+    val owner = requireProfile(state, senderEmail)
+    val receipt = Receipt.decode(receiptCode)
+    if (receipt.senderEmail != owner.email) {
+      throw SecureMailException("回执不是发给当前身份的")
+    }
+    val sent = state.sent.firstOrNull { it.ownerEmail == owner.email && it.id == receipt.messageId }
+      ?: throw SecureMailException("找不到对应的已发送邮件")
+    return importReceipt(state, owner.email, sent.id, receiptCode)
+  }
+
   fun markRead(state: VaultState, ownerEmail: String, messageId: String): VaultState {
     val owner = requireProfile(state, ownerEmail)
     var changed = false

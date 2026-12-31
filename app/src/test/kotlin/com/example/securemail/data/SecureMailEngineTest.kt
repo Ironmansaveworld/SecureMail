@@ -247,6 +247,34 @@ class SecureMailEngineTest {
   }
 
   @Test
+  fun receiptFetchedByMessageIdIsBoundToItsSenderAndExactEnvelope() {
+    var aliceState = engine.createProfile(VaultState.EMPTY, "Alice", "alice@example.com", base - 5_000, "alice")
+    val bobProfile = LocalProfile.create("Bob", "bob@example.com", base - 4_000, "bob")
+    aliceState = engine.addContact(aliceState, "alice@example.com", bobProfile.toBundle().encode(), base)
+    val outcome = engine.send(
+      aliceState,
+      "alice@example.com",
+      "bob@example.com",
+      "中继回执测试",
+      "正文",
+      base + 1_000,
+      "relay-receipt-001",
+    )
+    val receipt = SecureMailProtocol.issueReceipt(outcome.state.sent.single().envelope, bobProfile, base + 2_000)
+
+    val accepted = engine.importReceipt(outcome.state, "alice@example.com", receipt.encode())
+    assertEquals(receipt.messageId, accepted.sent.single().receipt?.messageId)
+
+    val unknownMessage = receipt.copy(messageId = "not-our-mail")
+    assertThrows(SecureMailException::class.java) {
+      engine.importReceipt(outcome.state, "alice@example.com", unknownMessage.encode())
+    }
+    assertThrows(SecureMailException::class.java) {
+      engine.importReceipt(outcome.state, "bob@example.com", receipt.encode())
+    }
+  }
+
+  @Test
   fun demoDataIsIdempotentAndEverySeededReceiptVerifies() {
     var state = engine.loadDemo(VaultState.EMPTY, now = base)
     assertEquals(SecureMailEngine.DEMO_LIN_EMAIL, state.activeProfile?.email)

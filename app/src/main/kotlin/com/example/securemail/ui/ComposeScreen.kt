@@ -331,7 +331,8 @@ fun ComposeScreen(
           SecurityBullet("每封邮件生成新的临时 X25519 密钥，协商 AES-256-GCM 会话密钥")
           SecurityBullet("主题与正文只以密文形式进入信封，中继或导出信道无法读取")
           SecurityBullet("用你的 Ed25519 私钥签名，收件人可验证来源与完整性")
-          SecurityBullet("收件端验签并解密后自动签发回执；本机投递时立即回传")
+          SecurityBullet("收件端验签并解密后自动签发回执；本机立即回传，跨设备经互联网中继自动回传")
+          SecurityBullet("发往其他设备时信封自动经互联网中继投递；中继不可用时可复制信封离线发送")
         }
       }
     }

@@ -8,3 +8,10 @@ captures/
 .externalNativeBuild/
 .cxx/
 *.log
+relay/
+relay/data/
+relay/certs/
+relay/windows/data/
+relay/windows/mosquitto/
+relay/windows/download/
+relay/windows/*.log

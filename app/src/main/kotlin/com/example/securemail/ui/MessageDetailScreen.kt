@@ -81,6 +81,7 @@ fun MessageDetailScreen(
   onReply: (recipientEmail: String, subject: String) -> Unit,
 ) {
   val vault = viewModel.vault
+  val relay = viewModel.relay
   val context = LocalContext.current
   val received = if (kind == "in") {
     vault.inbox.firstOrNull { it.ownerEmail == profile.email && it.id == messageId }
@@ -205,6 +206,7 @@ fun MessageDetailScreen(
           )
         } else {
           PendingReceiptCard(
+            relay = relay,
             onCopyEnvelope = {
               copyToClipboard(context, "密邮加密信封", sent.envelope.encode())
               viewModel.showMessage("加密信封已复制，可通过任意不可信信道发送")
@@ -343,7 +345,7 @@ private fun StatusSummaryCard(received: ReceivedMail?, sent: SentMail?, trust: T
       content = Accent
       iconRes = R.drawable.ic_lock
       title = "已加密签名 · 等待签收"
-      body = "邮件已经端到端加密并签名。收件人不在本机，复制加密信封发给对方，收到签收回执后再导入本页。"
+      body = "邮件已经端到端加密并签名，会自动通过互联网中继投递。收件端上线后自动验签、解密并回签；中继不可用时仍可复制加密信封离线交换。"
     }
   }
 
@@ -466,7 +468,11 @@ private fun ReceiptDataRow(label: String, value: String) {
 }
 
 @Composable
-private fun PendingReceiptCard(onCopyEnvelope: () -> Unit, onImportReceipt: () -> Unit) {
+private fun PendingReceiptCard(
+  relay: RelayState,
+  onCopyEnvelope: () -> Unit,
+  onImportReceipt: () -> Unit,
+) {
   SecureCard(modifier = Modifier.fillMaxWidth()) {
     Column(modifier = Modifier.padding(16.dp)) {
       Row(verticalAlignment = Alignment.CenterVertically) {
@@ -480,19 +486,31 @@ private fun PendingReceiptCard(onCopyEnvelope: () -> Unit, onImportReceipt: () -
         )
         Spacer(modifier = Modifier.width(11.dp))
         Column(modifier = Modifier.weight(1f)) {
-          Text(
-            text = "等待对方签收",
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, lineHeight = 21.sp),
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-          )
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+              text = "等待对方签收",
+              style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, lineHeight = 21.sp),
+              fontWeight = FontWeight.SemiBold,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.width(7.dp))
+            StatusPill("互联网投递", Accent, Control, iconRes = R.drawable.ic_send)
+          }
           Spacer(modifier = Modifier.height(2.dp))
           Text(
-            text = "通过任意不可信信道交换加密信封与签收回执，中继无法读取内容或伪造回执。",
+            text = "信封已自动上传到中继并会持续重试；收件端上线后自动验签、解密并回签，回执自动回传。中继无法读取内容或伪造回执。",
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 18.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
+      }
+      if (relay.lastError != null) {
+        Spacer(modifier = Modifier.height(9.dp))
+        Text(
+          text = "中继暂不可用，将自动重试：${relay.lastError}",
+          style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 16.sp),
+          color = Amber,
+        )
       }
       Spacer(modifier = Modifier.height(13.dp))
       PrimaryButton(
